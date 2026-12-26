@@ -58,7 +58,8 @@ export const PENCIL_COLORS = [
   { id: 'blue', rgb: [44, 84, 170], a: 0.9, name: 'Blue' },
 ];
 
-export const TOOL_KIND = { pen: 'pen', pencil: 'pencil', pink: 'marker', yellow: 'marker' };
+export const clozeView = { shown: new Set(), current: null };
+export const TOOL_KIND = { cache: 'marker', pen: 'pen', pencil: 'pencil', pink: 'marker', yellow: 'marker' };
 const BASE_W = { pen: 2.4 / 1024, marker: 21 / 1024 };
 // ranges for the settings sliders (size is a multiple of the base width)
 export const RANGES = {
@@ -74,6 +75,7 @@ const DEFAULTS = {
   pink: { color: 'pink', size: 1, pressure: 0.35, opacity: 1, tip: 'chisel', smooth: 0.35, lines: true },
   yellow: { color: 'yellow', size: 1, pressure: 0.35, opacity: 1, tip: 'chisel', smooth: 0.35, lines: true },
   eraser: { size: 1 },
+  cache: { color: 'cache', size: 1.1, pressure: 0, opacity: 1, tip: 'chisel', smooth: 0.35, lines: true },
 };
 const LS_KEY = 'folio.ink.v1';
 
@@ -107,6 +109,7 @@ class InkSettings {
     this.listeners.add(f);
   }
   markerColor(tool) {
+    if (tool === 'cache') return { id: 'cache', rgb: [10, 9, 14], a: 1, ui: '#26242b', name: 'Hide words' };
     const id = this.get(tool).color;
     return MARKER_COLORS.find((c) => c.id === id) || MARKER_COLORS[0];
   }
@@ -961,6 +964,7 @@ export function strokePolygons(s, W, H) {
 
 /** Draw a stroke into a 2D context. `clip` ({ x, y, w, h }): only this part is wanted (a pencil draws less). */
 export function drawStroke(ctx, s, W, H, clip = null) {
+  if (clozeView.shown.has(s)) return;
   const look = strokeLook(s);
   if (!s.pts || s.pts.length < 2) return;
   if (look.kind === 'pencil') return drawGraphite(ctx, s, look, W, H, clip);
@@ -973,6 +977,12 @@ export function drawStroke(ctx, s, W, H, clip = null) {
     ctx.moveTo(q[0], q[1]);
     for (let i = 2; i < q.length; i += 2) ctx.lineTo(q[i], q[i + 1]);
     ctx.closePath();
+  }
+  if (clozeView.current === s) {
+    // the blank being asked: an orange edge round it (the fill covers the inner half)
+    ctx.strokeStyle = 'rgb(230,110,20)';
+    ctx.lineWidth = W / 150;
+    ctx.stroke();
   }
   ctx.fill('nonzero');
   ctx.restore();

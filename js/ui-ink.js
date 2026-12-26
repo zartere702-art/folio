@@ -90,6 +90,7 @@ export class InkUI {
   }
 
   inkName(tool) {
+    if (tool === 'cache') return 'Hide words';
     if (tool === 'eraser') return NAMES.eraser;
     if (tool === 'pen') return `${NAMES.pen}, ${inkSettings.penColor().name.toLowerCase()}`;
     if (tool === 'pencil') return `${NAMES.pencil}, ${inkSettings.pencilColor().name.toLowerCase()}`;
@@ -126,6 +127,7 @@ export class InkUI {
   toolSettings(tool) {
     const r = this.app.reader;
     if (r.tool !== tool) r.setTool(tool);
+    if (tool === 'cache') return this.toggleInkPop(false);
     this.toggleInkPop(true, tool);
   }
 

@@ -253,7 +253,7 @@ export async function moveMarks(marks, before, after) {
  */
 export function notesOn(strokes, aspect) {
   const all = strokes
-    .filter((s) => s.pts && s.pts.length > 1)
+    .filter((s) => s.tool !== 'cache' && s.pts && s.pts.length > 1)
     .map((s) => {
       const b = { s, x0: 1, x1: 0, y0: 1, y1: 0, lit: (TOOL_KIND[s.tool] || 'marker') === 'marker' };
       for (let i = 0; i < s.pts.length; i += 2) {
